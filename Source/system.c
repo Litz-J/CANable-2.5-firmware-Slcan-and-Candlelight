@@ -167,6 +167,7 @@ bool system_init(void)
     __HAL_RCC_GPIOA_CLK_ENABLE(); // Enable GPIO Port A used for LED's
     __HAL_RCC_GPIOB_CLK_ENABLE(); // Enable GPIO Port B used for LED's + FDCAN
     __HAL_RCC_GPIOC_CLK_ENABLE(); // GPIO Port C is currently not used
+    __HAL_RCC_GPIOD_CLK_ENABLE(); // Enable GPIO Port D used by some dual CAN boards
     __HAL_RCC_GPIOF_CLK_ENABLE(); // GPIO Port F is currently not used   
 
     HAL_NVIC_SetPriority(SysTick_IRQn, 0, 0);

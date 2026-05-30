@@ -1,0 +1,22 @@
+# CANable Candlelight Makefile
+
+######################################
+#
+# This makefile compiles for an STM32G0B1 dual CAN FD board
+# with SIT1042AQTK/3 transceivers and an 8 MHz quartz.
+#
+# Compile this by typing:
+# make -s -f Make_G0B1_Candle_G0B1DualSIT
+#
+#######################################
+
+# TARGET_BOARD and TARGET_MCU: maximum 24 characters!
+
+TARGET_FIRMWARE = Candlelight
+TARGET_BOARD    = G0B1DualSIT
+TARGET_MCU      = STM32G0B1
+
+# This board has an 8 MHz quartz.
+QUARTZ_FREQU    = 8000000
+
+include GCC_Rules.mk

@@ -29,9 +29,13 @@ echo K: Build Candlelight Openlightlabs
 echo L: Build Candlelight OleksiiSolo
 echo M: Build Candlelight OleksiiDual
 echo N: Build Candlelight WeActStudioV1
+echo O: Build Slcan G0B1DualSIT
+echo P: Build Candlelight G0B1DualSIT
+echo Q: Build Slcan PCIE_G0B1
+echo R: Build Candlelight PCIE_G0B1
 echo X: Exit
 echo ----------------------------------
-choice /C XABCDEFGHIKLMN /N /M "Press a key: "
+choice /C XABCDEFGHIKLMNOPQR /N /M "Press a key: "
 
 cls
 
@@ -65,6 +69,10 @@ if %errorlevel% == 11 call :Compile  Make_G431_Candle_Openlightlabs
 if %errorlevel% == 12 call :Compile  Make_G431_Candle_OleksiiSolo
 if %errorlevel% == 13 call :Compile  Make_G473_Candle_OleksiiDual
 if %errorlevel% == 14 call :Compile  Make_G0B1_Candle_WeActStudioV1
+if %errorlevel% == 15 call :Compile  Make_G0B1_Slcan_G0B1DualSIT
+if %errorlevel% == 16 call :Compile  Make_G0B1_Candle_G0B1DualSIT
+if %errorlevel% == 17 call :Compile  Make_G0B1_Slcan_PCIEG0B1
+if %errorlevel% == 18 call :Compile  Make_G0B1_Candle_PCIEG0B1
 
 rem Copy all BIN files to HUD ECU Hacker
 for /D %%i in ("Build_STM*") do (

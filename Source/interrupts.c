@@ -104,5 +104,8 @@ void TIM16_FDCAN_IT0_IRQHandler(void)
 {
     // This calls HAL_FDCAN_TimestampWraparoundCallback()
     HAL_FDCAN_IRQHandler(can_get_handle(0));
+#if defined(STM32G0xx) && CHANNEL_COUNT > 1
+    HAL_FDCAN_IRQHandler(can_get_handle(1));
+#endif
 }
 

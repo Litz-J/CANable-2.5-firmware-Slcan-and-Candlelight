@@ -180,6 +180,61 @@ typedef enum // sent as 8 bit
     // -------------------
     #define ALLOW_DISABLE_BOOT0 0 // do not allow to disable pin BOOT0 (not required for this processor) 
     
+
+#elif defined(G0B1DualSIT)
+
+    // STM32G0B1 dual CAN FD board with SIT1042AQTK/3 transceivers and an 8 MHz quartz.
+    #define CHANNEL_COUNT       2
+    // -------------------      Channel 1:               Channel 2:
+    #define CAN_INTERFACES      FDCAN1,                  FDCAN2
+    #define CAN_PINS            GPIO_PIN_0 | GPIO_PIN_1, GPIO_PIN_0 | GPIO_PIN_1 // CANFD Rx, Tx pins
+    #define CAN_PORTS           GPIOD,                   GPIOB
+    #define CAN_ALTERNATES      GPIO_AF3_FDCAN1,         GPIO_AF3_FDCAN2
+    // -------------------
+    #define LED_TX_PINS         GPIO_PIN_15,             GPIO_PIN_15
+    #define LED_TX_PORTS        GPIOA,                   GPIOA
+    #define LED_RX_PINS         GPIO_PIN_12,             GPIO_PIN_12
+    #define LED_RX_PORTS        GPIOB,                   GPIOB
+    // -------------------
+    #define CAN_TRX_ENABLE_PINS  GPIO_PIN_2,             GPIO_PIN_2  // SIT1042 STB: low = high speed mode
+    #define CAN_TRX_ENABLE_PORTS GPIOD,                  GPIOB
+    #define CAN_TRX_ENABLE_ON    GPIO_PIN_RESET
+    // -------------------
+    #define TERMINATOR_PINS     -1,                      -1
+    #define TERMINATOR_PORTS    GPIOB,                   GPIOB
+    // -------------------
+    #define MAX_CAN_BAUDRATE    5 // SIT1042AQTK/3 supports 5 Mbaud CAN FD
+    // -------------------
+    #define ALLOW_DISABLE_BOOT0 0 // do not allow to disable pin BOOT0 (not required for this processor)
+
+#elif defined(PCIE_G0B1)
+
+    // PCIE_G0B1 dual CAN FD board with an 8 MHz quartz.
+    #define CHANNEL_COUNT       2
+    // -------------------      Channel 1:               Channel 2:
+    #define CAN_INTERFACES      FDCAN1,                  FDCAN2
+    #define CAN_PINS            GPIO_PIN_0 | GPIO_PIN_1, GPIO_PIN_0 | GPIO_PIN_1 // CANFD Rx, Tx pins
+    #define CAN_PORTS           GPIOD,                   GPIOB
+    #define CAN_ALTERNATES      GPIO_AF3_FDCAN1,         GPIO_AF3_FDCAN2
+    // -------------------
+    #define LED_TX_PINS         GPIO_PIN_15,             GPIO_PIN_15 // LED_DRIVER_B
+    #define LED_TX_PORTS        GPIOB,                   GPIOB
+    #define LED_RX_PINS         GPIO_PIN_14,             GPIO_PIN_14 // LED_DRIVER_G
+    #define LED_RX_PORTS        GPIOB,                   GPIOB
+    #define LED_PWR_PIN         GPIO_PIN_13              // LED_DRIVER_R
+    #define LED_PWR_PORT        GPIOB
+    // -------------------
+    #define CAN_TRX_ENABLE_PINS  GPIO_PIN_15,             GPIO_PIN_2  // CAN_NSTB: low = normal mode
+    #define CAN_TRX_ENABLE_PORTS GPIOA,                  GPIOB
+    #define CAN_TRX_ENABLE_ON    GPIO_PIN_SET
+    // -------------------
+    #define TERMINATOR_PINS     -1,                      -1
+    #define TERMINATOR_PORTS    GPIOB,                   GPIOB
+    // -------------------
+    #define MAX_CAN_BAUDRATE    5
+    // -------------------
+    #define ALLOW_DISABLE_BOOT0 0
+
 #elif defined(WeActStudioV2)    
 
     // The WeActStudio USB2CANFD v2 has a STM32G431 processor and a 16 MHz quartz
@@ -252,6 +307,29 @@ typedef enum // sent as 8 bit
     #define CAN_PINS            GPIO_PIN_8 | GPIO_PIN_9 // Rx = PB8, Tx = PB9
     #define CAN_PORTS           GPIOB                   // Port B
     #define CAN_ALTERNATES      GPIO_AF9_FDCAN1         // switch pin 8,9 multiplexer to CAN module
+#endif
+
+// Define default: no transceiver enable pin available.
+// If a single channel board defines CAN_TRX_ENABLE_PIN, convert it into the multi-channel list format.
+#ifndef CAN_TRX_ENABLE_PINS
+    #if defined(CAN_TRX_ENABLE_PIN)
+        #define CAN_TRX_ENABLE_PINS  CAN_TRX_ENABLE_PIN
+        #define CAN_TRX_ENABLE_PORTS CAN_TRX_ENABLE_PORT
+    #elif CHANNEL_COUNT == 1
+        #define CAN_TRX_ENABLE_PINS  -1
+        #define CAN_TRX_ENABLE_PORTS GPIOB
+    #elif CHANNEL_COUNT == 2
+        #define CAN_TRX_ENABLE_PINS  -1,    -1
+        #define CAN_TRX_ENABLE_PORTS GPIOB, GPIOB
+    #elif CHANNEL_COUNT == 3
+        #define CAN_TRX_ENABLE_PINS  -1,    -1,    -1
+        #define CAN_TRX_ENABLE_PORTS GPIOB, GPIOB, GPIOB
+    #else
+        #error "CHANNEL_COUNT not supported for CAN_TRX_ENABLE_PINS defaults"
+    #endif
+#endif
+#ifndef CAN_TRX_ENABLE_ON
+    #define CAN_TRX_ENABLE_ON    GPIO_PIN_RESET
 #endif
 
 // 0x00 = adapter power comes over USB cable

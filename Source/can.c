@@ -26,6 +26,8 @@ int                  SET_CanPins      [CHANNEL_COUNT] = { CAN_PINS  };
 uint8_t              SET_CanAlternates[CHANNEL_COUNT] = { CAN_ALTERNATES };
 GPIO_TypeDef*        SET_TermPorts    [CHANNEL_COUNT] = { TERMINATOR_PORTS };
 int                  SET_TermPins     [CHANNEL_COUNT] = { TERMINATOR_PINS  };
+GPIO_TypeDef*        SET_TrxEnPorts   [CHANNEL_COUNT] = { CAN_TRX_ENABLE_PORTS };
+int                  SET_TrxEnPins    [CHANNEL_COUNT] = { CAN_TRX_ENABLE_PINS  };
 
 // ----- Class Instance
 can_class            can_inst[CHANNEL_COUNT] = {0};
@@ -57,6 +59,18 @@ void can_init()
             HAL_GPIO_Init(SET_TermPorts[C], &GPIO_InitStruct);
         }
 
+        if (SET_TrxEnPins[C] >= 0)
+        {
+            GPIO_InitStruct.Pin       = SET_TrxEnPins[C];
+            GPIO_InitStruct.Mode      = GPIO_MODE_OUTPUT_PP;
+            GPIO_InitStruct.Alternate = 0;
+            GPIO_InitStruct.Pull      = GPIO_NOPULL;
+            GPIO_InitStruct.Speed     = GPIO_SPEED_FREQ_LOW;
+            HAL_GPIO_Init(SET_TrxEnPorts[C], &GPIO_InitStruct);
+
+            HAL_GPIO_WritePin(SET_TrxEnPorts[C], SET_TrxEnPins[C], CAN_TRX_ENABLE_ON);
+        }
+
         GPIO_InitStruct.Pin       = SET_CanPins[C];
         GPIO_InitStruct.Mode      = GPIO_MODE_AF_PP;      // AF = alternate function
         GPIO_InitStruct.Alternate = SET_CanAlternates[C]; // switch pin multiplexer to CAN module
@@ -66,18 +80,6 @@ void can_init()
 
         can_inst[C].handle.Instance = SET_CanInterfaces[C];
     }
-    
-#if defined(CAN_TRX_ENABLE_PIN)
-    // Enable the CAN transceiver chip, if required by the board (WeActStudio v2)
-    GPIO_InitStruct.Pin       = CAN_TRX_ENABLE_PIN;
-    GPIO_InitStruct.Mode      = GPIO_MODE_OUTPUT_PP;
-    GPIO_InitStruct.Alternate = 0;
-    GPIO_InitStruct.Pull      = GPIO_NOPULL;
-    GPIO_InitStruct.Speed     = GPIO_SPEED_FREQ_LOW;
-    HAL_GPIO_Init(CAN_TRX_ENABLE_PORT, &GPIO_InitStruct);
-    
-    HAL_GPIO_WritePin(CAN_TRX_ENABLE_PORT, CAN_TRX_ENABLE_PIN, CAN_TRX_ENABLE_ON);
-#endif       
 }
 
 // called from init() and close() --> reset variable for the next can_open().
